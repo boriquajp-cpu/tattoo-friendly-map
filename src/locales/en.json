@@ -195,7 +195,8 @@
     "locationSearchPlaceholder": "Search by area or place (e.g. Shibuya, Osaka)",
     "locationNotFound": "Location not found",
     "offline": "You're offline. Showing saved data.",
-    "offlineWithTime": "You're offline. Last updated: {{time}}"
+    "offlineWithTime": "You're offline. Last updated: {{time}}",
+    "legendResearchedNote": "* Facilities without reports are colored based on public info"
   },
   "facilityList": {
     "recentlyViewed": "Recently Viewed",

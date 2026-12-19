@@ -195,7 +195,8 @@
     "locationSearchPlaceholder": "搜尋地區・地名（例：澀谷、大阪）",
     "locationNotFound": "找不到該地點",
     "offline": "目前離線中，顯示的是已儲存的資料。",
-    "offlineWithTime": "目前離線中。最後更新: {{time}}"
+    "offlineWithTime": "目前離線中。最後更新: {{time}}",
+    "legendResearchedNote": "※尚無回報的設施依公開資訊標示顏色"
   },
   "facilityList": {
     "recentlyViewed": "最近瀏覽",

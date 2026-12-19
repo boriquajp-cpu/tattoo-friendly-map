@@ -11,6 +11,7 @@ import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import { saveFacilitiesCache, loadFacilitiesCache } from '../lib/offlineCache';
 import type { FacilityCategory, FacilityWithStats, SummaryLabel } from '../types';
 import { toResearchedPolicy } from '../lib/researchedPolicy';
+import { getEffectiveLabel, toOfficialPolicy } from '../lib/effectiveLabel';
 import { c } from '../theme';
 
 const ALL_CATEGORIES: FacilityCategory[] = ['onsen', 'gym_pool', 'outdoor'];
@@ -127,6 +128,7 @@ export default function FacilityListPage() {
         website_url: f.official_url ?? undefined,
         phone: f.phone ?? undefined,
         country_code: 'JP',
+        official_tattoo_policy: toOfficialPolicy(f.official_tattoo_policy),
         researched_policy: toResearchedPolicy(f),
         created_at: f.created_at,
         updated_at: f.updated_at,
@@ -222,7 +224,7 @@ export default function FacilityListPage() {
 
     const matchLabel =
       activeLabels.size === 0 ||
-      (f.stats ? activeLabels.has(f.stats.summary_label) : activeLabels.has('no_data'));
+      activeLabels.has(getEffectiveLabel(f).label);
 
     const matchPrefecture =
       activePrefecture === '' ||

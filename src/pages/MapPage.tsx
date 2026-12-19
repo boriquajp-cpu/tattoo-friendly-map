@@ -11,6 +11,7 @@ import FacilityRequestModal from '../components/FacilityRequestModal/FacilityReq
 import { c, summaryColor as SUMMARY_COLORS } from '../theme';
 import type { FacilityCategory, FacilityWithStats, SummaryLabel } from '../types';
 import { toResearchedPolicy } from '../lib/researchedPolicy';
+import { getEffectiveLabel, toOfficialPolicy } from '../lib/effectiveLabel';
 
 const ALL_CATEGORIES: FacilityCategory[] = ['onsen', 'gym_pool', 'outdoor'];
 
@@ -81,6 +82,7 @@ export default function MapPage() {
         website_url: f.official_url ?? undefined,
         phone: f.phone ?? undefined,
         country_code: 'JP',
+        official_tattoo_policy: toOfficialPolicy(f.official_tattoo_policy),
         researched_policy: toResearchedPolicy(f),
         created_at: f.created_at,
         updated_at: f.updated_at,
@@ -162,6 +164,8 @@ export default function MapPage() {
         f.longitude >= areaBounds.w && f.longitude <= areaBounds.e)
     : categoryFiltered;
 
+  const selectedLabel: SummaryLabel = selectedFacility ? getEffectiveLabel(selectedFacility).label : 'no_data';
+
   // GeoJSON for clustering
   const geojson = useMemo(() => ({
     type: 'FeatureCollection' as const,
@@ -172,7 +176,8 @@ export default function MapPage() {
         id: f.id,
         name: f.name,
         address: f.address ?? '',
-        summary_label: f.stats?.summary_label ?? 'no_data',
+        // ピン色は実効ラベル（公式回答 > ユーザー報告 > 公開情報）で決める
+        summary_label: getEffectiveLabel(f).label,
       },
     })),
   }), [filteredFacilities]);
@@ -452,6 +457,9 @@ export default function MapPage() {
               {t(`facility.summaryLabel.${label}`)}
             </span>
           ))}
+          <span style={{ marginTop: '2px', fontSize: '10px', color: c.muted, maxWidth: '150px', lineHeight: 1.3 }}>
+            {t('map.legendResearchedNote')}
+          </span>
         </div>
       </div>
 
@@ -481,10 +489,10 @@ export default function MapPage() {
                 <span style={{
                   display: 'inline-block', padding: '2px 10px',
                   borderRadius: '9999px', fontSize: '12px', fontWeight: 600,
-                  backgroundColor: SUMMARY_COLORS[selectedFacility.stats?.summary_label ?? 'no_data'],
+                  backgroundColor: SUMMARY_COLORS[selectedLabel],
                   color: '#fff',
                 }}>
-                  {t(`facility.summaryLabel.${selectedFacility.stats?.summary_label ?? 'no_data'}`)}
+                  {t(`facility.summaryLabel.${selectedLabel}`)}
                 </span>
                 {selectedFacility.stats && selectedFacility.stats.total_reports > 0 && (
                   <span style={{ fontSize: '11px', color: c.muted }}>

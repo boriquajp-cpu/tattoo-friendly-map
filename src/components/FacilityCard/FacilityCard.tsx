@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import HeartIcon from '../HeartIcon/HeartIcon';
 import type { FacilityWithStats, SummaryLabel, ConfidenceLevel } from '../../types';
 import { c } from '../../theme';
+import { getEffectiveLabel } from '../../lib/effectiveLabel';
 
 interface FacilityCardProps {
   facility: FacilityWithStats;
@@ -29,7 +30,8 @@ export default function FacilityCard({ facility, isFavorite = false, onToggleFav
   const navigate = useNavigate();
 
   const stats = facility.stats;
-  const summaryLabel: SummaryLabel = stats?.summary_label ?? 'no_data';
+  // バッジは実効ラベル（公式回答 > ユーザー報告 > 公開情報）。根拠が公開情報のときは下の「公開情報あり」バッジで区別できる
+  const summaryLabel: SummaryLabel = getEffectiveLabel(facility).label;
   const confidence: ConfidenceLevel | undefined = stats?.confidence;
   const { bg, color } = SUMMARY_BADGE_STYLE[summaryLabel];
 
