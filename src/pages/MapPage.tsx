@@ -446,7 +446,7 @@ export default function MapPage() {
 
         {/* 凡例オーバーレイ */}
         <div style={{
-          position: 'absolute', bottom: '28px', left: '8px',
+          position: 'absolute', bottom: '60px', left: '8px', // 地図右下の出典表示（狭い画面では2行）に隠れないよう上げる
           backgroundColor: 'rgba(255,255,255,0.93)', borderRadius: '8px', padding: '7px 10px',
           fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '4px',
           boxShadow: '0 1px 6px rgba(0,0,0,0.12)', pointerEvents: 'none',
