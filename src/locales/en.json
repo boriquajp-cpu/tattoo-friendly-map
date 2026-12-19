@@ -326,7 +326,9 @@
     "linkToFacility": "Select facility to link",
     "searchFacilityPlaceholder": "Search by facility name",
     "noFacilitySelected": "No facility selected",
-    "approveAndReflect": "Approve & Reflect"
+    "approveAndReflect": "Approve & Reflect",
+    "actionFailed": "Action failed",
+    "noRowsUpdated": "Nothing was updated (no permission or record not found)"
   },
   "reportFlag": {
     "reportButton": "Report",

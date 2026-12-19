@@ -136,12 +136,20 @@ export default function MapPage() {
     setLocationLoading(true);
     setLocationError('');
     try {
+      // 日本国内の施設マップなので、検索も日本に限定する（例: "Naha" がエストニアに飛ぶのを防ぐ）
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1`,
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&countrycodes=jp`,
         { headers: { 'Accept-Language': `${i18n.language},ja` } }
       );
+      if (!res.ok) throw new Error(`geocode ${res.status}`);
       const data = await res.json() as Array<{ lat: string; lon: string; boundingbox: string[] }>;
-      if (data.length === 0) {
+      // 念のため日本のおおよその範囲外の結果は採用しない
+      const inJapan = (r: { lat: string; lon: string }) => {
+        const lat = parseFloat(r.lat);
+        const lon = parseFloat(r.lon);
+        return lat >= 20 && lat <= 46 && lon >= 122 && lon <= 154;
+      };
+      if (data.length === 0 || !inJapan(data[0])) {
         setLocationError(t('map.locationNotFound'));
         setTimeout(() => setLocationError(''), 3000);
         return;

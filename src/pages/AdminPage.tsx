@@ -78,6 +78,7 @@ export default function AdminPage() {
   const [facilityMatchQuery, setFacilityMatchQuery] = useState<Record<string, string>>({});
   const [selectedFacilityId, setSelectedFacilityId] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState('');
   const [requestSearch, setRequestSearch] = useState('');
   const [reportSearch, setReportSearch] = useState('');
   const PAGE_SIZE = 30;
@@ -132,8 +133,17 @@ export default function AdminPage() {
     if (isAdmin) void fetchData();
   }, [isAdmin, fetchData]);
 
+  const showActionError = (message: string) => {
+    setActionError(`${t('admin.actionFailed')}: ${message}`);
+  };
+
   const handleRequestStatus = async (id: string, status: 'approved' | 'rejected') => {
-    await supabase.from('facility_requests').update({ status }).eq('id', id);
+    setActionError('');
+    const { error } = await supabase.from('facility_requests').update({ status }).eq('id', id);
+    if (error) {
+      showActionError(error.message);
+      return;
+    }
     const target = requests.find((r) => r.id === id);
     if (target?.user_id) {
       sendPushNotification(
@@ -149,28 +159,29 @@ export default function AdminPage() {
 
   const handleToggleFlag = async (report: ReportRow) => {
     const nextFlagged = !report.flagged;
-    await supabase.from('reports').update({ flagged: nextFlagged }).eq('id', report.id);
+    setActionError('');
+    const { error } = await supabase.from('reports').update({ flagged: nextFlagged }).eq('id', report.id);
+    if (error) {
+      showActionError(error.message);
+      return;
+    }
     setReports((prev) => prev.map((r) => (r.id === report.id ? { ...r, flagged: nextFlagged } : r)));
   };
 
   const handleApproveOfficialResponse = async (resp: OfficialResponseRow) => {
     const facilityId = selectedFacilityId[resp.id];
     if (!facilityId) return;
-    const reviewedAt = new Date().toISOString();
-    const { error } = await supabase
-      .from('official_facility_responses')
-      .update({ facility_id: facilityId, review_status: 'approved', reviewed_at: reviewedAt })
-      .eq('id', resp.id);
-    if (error) return;
-    await supabase
-      .from('facilities')
-      .update({
-        official_tattoo_policy: resp.policy,
-        official_conditions: resp.conditions,
-        official_guidance_text: resp.guidance_text,
-        official_response_verified_at: reviewedAt,
-      })
-      .eq('id', facilityId);
+    setActionError('');
+    // facilities は RLS で service_role 以外 UPDATE できないため、
+    // 管理者チェック付きの RPC（020）で回答の承認と施設への反映を1トランザクションで行う
+    const { error } = await supabase.rpc('admin_approve_official_response', {
+      p_response_id: resp.id,
+      p_facility_id: facilityId,
+    });
+    if (error) {
+      showActionError(error.message);
+      return;
+    }
 
     const facility = facilityOptions.find((f) => f.id === facilityId);
     const { data: favoriteRows } = await supabase
@@ -190,10 +201,16 @@ export default function AdminPage() {
   };
 
   const handleRejectOfficialResponse = async (id: string) => {
-    await supabase
+    setActionError('');
+    const { data, error } = await supabase
       .from('official_facility_responses')
       .update({ review_status: 'rejected', reviewed_at: new Date().toISOString() })
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
+    if (error || !data?.length) {
+      showActionError(error?.message ?? t('admin.noRowsUpdated'));
+      return;
+    }
     setOfficialResponses((prev) => prev.filter((r) => r.id !== id));
   };
 
@@ -232,6 +249,18 @@ export default function AdminPage() {
   return (
     <div style={{ maxWidth: '860px', margin: '0 auto', padding: '16px' }}>
       <h1 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '20px' }}>{t('admin.title')}</h1>
+
+      {actionError && (
+        <div
+          role="alert"
+          style={{
+            background: '#fdecea', color: '#b3261e', border: '1px solid #f5c2c0',
+            borderRadius: '8px', padding: '10px 12px', fontSize: '13px', marginBottom: '16px',
+          }}
+        >
+          {actionError}
+        </div>
+      )}
 
       {/* 施設リクエスト・修正報告 */}
       <h2 style={{ fontSize: '15px', fontWeight: 600, marginBottom: '4px' }}>

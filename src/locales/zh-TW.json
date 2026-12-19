@@ -326,7 +326,9 @@
     "linkToFacility": "選擇要連結的設施",
     "searchFacilityPlaceholder": "以設施名稱搜尋",
     "noFacilitySelected": "尚未選擇設施",
-    "approveAndReflect": "核准並套用"
+    "approveAndReflect": "核准並套用",
+    "actionFailed": "操作失敗",
+    "noRowsUpdated": "無法更新（沒有權限或找不到對象）"
   },
   "reportFlag": {
     "reportButton": "檢舉",

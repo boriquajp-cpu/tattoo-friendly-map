@@ -326,7 +326,9 @@
     "linkToFacility": "紐付ける施設を選択",
     "searchFacilityPlaceholder": "施設名で検索",
     "noFacilitySelected": "施設が未選択です",
-    "approveAndReflect": "承認して反映"
+    "approveAndReflect": "承認して反映",
+    "actionFailed": "操作に失敗しました",
+    "noRowsUpdated": "更新できませんでした（権限がないか、対象が見つかりません）"
   },
   "reportFlag": {
     "reportButton": "通報",
