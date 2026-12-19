@@ -105,6 +105,30 @@ export type SupportedLang = 'ja' | 'zh_tw' | 'en' | 'ko';
  */
 export type OfficialTattooPolicy = 'allowed' | 'conditional' | 'private_only' | 'not_allowed';
 
+/**
+ * 運営が公開情報（施設・自治体等の公式サイト）で確認したタトゥー方針。
+ * 施設からの直接回答（OfficialTattooPolicy）やユーザー報告集計（SummaryLabel）とは別物。
+ * 名誉毀損リスク回避のため NG 区分は持たない。
+ * - `allowed`     : 全面OK
+ * - `conditional` : 条件付きOK
+ */
+export type ResearchedPolicyType = 'allowed' | 'conditional';
+
+/**
+ * 運営調べの公開情報（DB: facilities.researched_policy_*）。
+ */
+export interface ResearchedPolicy {
+  readonly type: ResearchedPolicyType;
+  /** 条件・補足（ja / zh_tw / en。未設定の言語は undefined） */
+  readonly note_ja?: string;
+  readonly note_zh_tw?: string;
+  readonly note_en?: string;
+  /** 根拠とした公開情報のURL */
+  readonly source_url: string;
+  /** 運営が確認した日（YYYY-MM-DD） */
+  readonly checked_on: string;
+}
+
 // ─────────────────────────────────────────
 // DB テーブル対応インターフェース
 // ─────────────────────────────────────────
@@ -152,6 +176,9 @@ export interface Facility {
 
   /** 施設からの案内文（自己申告・任意記述） */
   readonly official_guidance_text?: string;
+
+  /** 運営が公開情報で確認したタトゥー方針（未調査の施設は undefined） */
+  readonly researched_policy?: ResearchedPolicy;
 
   /** レコード作成日時（ISO 8601） */
   readonly created_at: string;

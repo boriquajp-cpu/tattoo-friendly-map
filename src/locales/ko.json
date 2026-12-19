@@ -68,6 +68,18 @@
       "title": "숙박 예약",
       "subtitle": "주변 숙소 찾기"
     },
+    "researchedPolicy": {
+      "title": "공개 정보 (운영팀 조사)",
+      "policy": {
+        "allowed": "타투 OK",
+        "conditional": "조건부 OK"
+      },
+      "source": "출처",
+      "checkedOn": "확인일",
+      "notice": "시설이나 지자체가 공개한 정보를 운영팀이 정리한 것으로, 시설의 답변이 아닙니다. 방침은 바뀔 수 있으니 반드시 시설의 최신 안내를 확인해 주세요.",
+      "badge": "공개 정보 있음",
+      "userReportsHeading": "사용자 제보"
+    },
     "officialResponse": {
       "badge": "시설 공식 답변",
       "policy": {

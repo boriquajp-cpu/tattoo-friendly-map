@@ -10,6 +10,7 @@ import { useFavorites } from '../hooks/useFavorites';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import { saveFacilitiesCache, loadFacilitiesCache } from '../lib/offlineCache';
 import type { FacilityCategory, FacilityWithStats, SummaryLabel } from '../types';
+import { toResearchedPolicy } from '../lib/researchedPolicy';
 import { c } from '../theme';
 
 const ALL_CATEGORIES: FacilityCategory[] = ['onsen', 'gym_pool', 'outdoor'];
@@ -85,7 +86,7 @@ export default function FacilityListPage() {
   useEffect(() => {
     const fetchFacilities = async () => {
       setLoading(true);
-      const useOfflineCache = () => {
+      const applyOfflineCache = () => {
         const cached = loadFacilitiesCache();
         if (cached) {
           setFacilities(cached.data);
@@ -102,14 +103,14 @@ export default function FacilityListPage() {
           .select('*, facility_stats(*)')
           .order('name_ja', { ascending: true });
       } catch {
-        useOfflineCache();
+        applyOfflineCache();
         return;
       }
 
       const { data, error } = result;
       if (error) {
         console.error('施設データ取得エラー:', error);
-        useOfflineCache();
+        applyOfflineCache();
         return;
       }
       setIsOffline(false);
@@ -126,6 +127,7 @@ export default function FacilityListPage() {
         website_url: f.official_url ?? undefined,
         phone: f.phone ?? undefined,
         country_code: 'JP',
+        researched_policy: toResearchedPolicy(f),
         created_at: f.created_at,
         updated_at: f.updated_at,
         stats: f.facility_stats

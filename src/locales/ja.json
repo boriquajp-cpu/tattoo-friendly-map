@@ -68,6 +68,18 @@
       "title": "宿泊予約",
       "subtitle": "周辺の宿を探す"
     },
+    "researchedPolicy": {
+      "title": "公開情報（運営調べ）",
+      "policy": {
+        "allowed": "タトゥーOK",
+        "conditional": "条件付きでOK"
+      },
+      "source": "出典",
+      "checkedOn": "確認日",
+      "notice": "施設や自治体が公開している情報を運営がまとめたもので、施設からの回答ではありません。方針は変わることがあるため、施設の最新の案内を必ずご確認ください。",
+      "badge": "公開情報あり",
+      "userReportsHeading": "ユーザーの報告"
+    },
     "officialResponse": {
       "badge": "施設からの公式回答",
       "policy": {

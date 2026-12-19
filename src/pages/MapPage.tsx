@@ -10,6 +10,7 @@ import { saveFacilitiesCache, loadFacilitiesCache } from '../lib/offlineCache';
 import FacilityRequestModal from '../components/FacilityRequestModal/FacilityRequestModal';
 import { c, summaryColor as SUMMARY_COLORS } from '../theme';
 import type { FacilityCategory, FacilityWithStats, SummaryLabel } from '../types';
+import { toResearchedPolicy } from '../lib/researchedPolicy';
 
 const ALL_CATEGORIES: FacilityCategory[] = ['onsen', 'gym_pool', 'outdoor'];
 
@@ -45,7 +46,7 @@ export default function MapPage() {
 
   useEffect(() => {
     const fetchFacilities = async () => {
-      const useOfflineCache = () => {
+      const applyOfflineCache = () => {
         const cached = loadFacilitiesCache();
         if (cached) {
           setFacilities(cached.data);
@@ -59,12 +60,12 @@ export default function MapPage() {
       try {
         result = await supabase.from('facilities').select('*, facility_stats(*)');
       } catch {
-        useOfflineCache();
+        applyOfflineCache();
         return;
       }
       const { data, error } = result;
       if (error || !data) {
-        useOfflineCache();
+        applyOfflineCache();
         return;
       }
       setIsOffline(false);
@@ -80,6 +81,7 @@ export default function MapPage() {
         website_url: f.official_url ?? undefined,
         phone: f.phone ?? undefined,
         country_code: 'JP',
+        researched_policy: toResearchedPolicy(f),
         created_at: f.created_at,
         updated_at: f.updated_at,
         stats: f.facility_stats ? {
@@ -487,6 +489,16 @@ export default function MapPage() {
                 {selectedFacility.stats && selectedFacility.stats.total_reports > 0 && (
                   <span style={{ fontSize: '11px', color: c.muted }}>
                     {t('facility.reportCount', { count: selectedFacility.stats.total_reports })}
+                  </span>
+                )}
+                {selectedFacility.researched_policy && (
+                  <span
+                    style={{
+                      padding: '1px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 600,
+                      border: `1px dashed ${c.edge}`, color: c.inkSoft,
+                    }}
+                  >
+                    {t('facility.researchedPolicy.badge')}
                   </span>
                 )}
               </div>

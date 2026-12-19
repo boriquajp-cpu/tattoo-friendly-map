@@ -110,6 +110,16 @@ export default function FacilityCard({ facility, isFavorite = false, onToggleFav
             {t(`facility.confidence.${confidence}`)}
           </span>
         )}
+        {facility.researched_policy && (
+          <span
+            style={{
+              padding: '1px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 600,
+              border: `1px dashed ${c.edge}`, color: c.inkSoft,
+            }}
+          >
+            {t('facility.researchedPolicy.badge')}
+          </span>
+        )}
       </div>
     </div>
   );

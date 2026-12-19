@@ -15,6 +15,7 @@ import { c, summaryBadge as SUMMARY_BADGE_STYLE } from '../theme';
 import { getBookingLinks } from '../lib/bookingLinks';
 import { useAffiliateSettings } from '../hooks/useAffiliateSettings';
 import { facilityShareUrl } from '../lib/appUrl';
+import { toResearchedPolicy, researchedPolicyNote } from '../lib/researchedPolicy';
 import type { FacilityWithStats, Report, SummaryLabel, SupportedLang } from '../types';
 
 const SHARE_ICONS: Record<string, string> = {
@@ -96,6 +97,7 @@ export default function FacilityDetailPage() {
           official_tattoo_policy: f.official_tattoo_policy ?? undefined,
           official_conditions: f.official_conditions ?? undefined,
           official_guidance_text: f.official_guidance_text ?? undefined,
+          researched_policy: toResearchedPolicy(f),
           created_at: f.created_at,
           updated_at: f.updated_at,
           stats: f.facility_stats ? {
@@ -196,6 +198,9 @@ export default function FacilityDetailPage() {
   const { color } = SUMMARY_BADGE_STYLE[summaryLabel];
 
   const visibleReports = reports.filter((r) => !r.user_id || !isBlocked(r.user_id));
+
+  const researched = facility.researched_policy;
+  const researchedNote = researched ? researchedPolicyNote(researched, i18n.language) : undefined;
 
   return (
     <div style={{ maxWidth: '720px', margin: '0 auto', padding: '16px' }}>
@@ -302,8 +307,56 @@ export default function FacilityDetailPage() {
         </div>
       )}
 
+      {/* 公開情報（運営調べ）: 施設・自治体の公開情報を運営が確認したもの。
+          施設からの回答（上）やユーザー報告の集計（下）とは出所が違うので枠で分ける */}
+      {researched && (
+        <section
+          aria-label={t('facility.researchedPolicy.title')}
+          style={{
+            border: `1px dashed ${c.edge}`, borderRadius: c.radius,
+            backgroundColor: c.surface, padding: '12px 14px', marginBottom: '16px',
+          }}
+        >
+          <p
+            style={{
+              margin: '0 0 6px', fontSize: '11px', fontWeight: 700,
+              letterSpacing: '0.04em', color: c.muted,
+            }}
+          >
+            {t('facility.researchedPolicy.title')}
+          </p>
+          <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: c.ink }}>
+            {t(`facility.researchedPolicy.policy.${researched.type}`)}
+          </p>
+          {researchedNote && (
+            <p style={{ margin: '6px 0 0', fontSize: '13px', color: c.inkSoft, lineHeight: 1.5 }}>
+              {researchedNote}
+            </p>
+          )}
+          <p style={{ margin: '8px 0 0', fontSize: '12px', color: c.muted, display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <a
+              href={researched.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: c.accent, fontWeight: 600 }}
+            >
+              {t('facility.researchedPolicy.source')} ↗
+            </a>
+            <span>{t('facility.researchedPolicy.checkedOn')}：{researched.checked_on}</span>
+          </p>
+          <p style={{ margin: '8px 0 0', fontSize: '11.5px', color: c.muted, lineHeight: 1.5 }}>
+            ⚠️ {t('facility.researchedPolicy.notice')}
+          </p>
+        </section>
+      )}
+
       {/* 集計結果 */}
       <div style={{ borderTop: `1px solid ${c.edge}`, padding: '14px 0 0', marginBottom: '20px' }}>
+        {researched && (
+          <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', color: c.muted }}>
+            {t('facility.researchedPolicy.userReportsHeading')}
+          </p>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <span
             style={{

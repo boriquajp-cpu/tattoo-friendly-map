@@ -68,6 +68,18 @@
       "title": "Book a Stay",
       "subtitle": "Find nearby lodging"
     },
+    "researchedPolicy": {
+      "title": "Public info (researched by Tattour)",
+      "policy": {
+        "allowed": "Tattoos OK",
+        "conditional": "OK with conditions"
+      },
+      "source": "Source",
+      "checkedOn": "Checked on",
+      "notice": "Compiled by Tattour from information published by the facility or local authority; this is not a response from the facility. Policies can change, so always check the facility's latest guidance.",
+      "badge": "Public info",
+      "userReportsHeading": "User reports"
+    },
     "officialResponse": {
       "badge": "Official Response from Facility",
       "policy": {

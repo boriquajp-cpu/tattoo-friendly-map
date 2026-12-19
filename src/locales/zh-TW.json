@@ -68,6 +68,18 @@
       "title": "住宿預訂",
       "subtitle": "搜尋附近住宿"
     },
+    "researchedPolicy": {
+      "title": "公開資訊（營運團隊整理）",
+      "policy": {
+        "allowed": "可刺青入場",
+        "conditional": "有條件可入場"
+      },
+      "source": "資料來源",
+      "checkedOn": "確認日期",
+      "notice": "本資訊由營運團隊整理自設施或地方政府公開的資料，並非設施直接回覆。規定可能變更，請務必確認設施最新公告。",
+      "badge": "有公開資訊",
+      "userReportsHeading": "使用者回報"
+    },
     "officialResponse": {
       "badge": "設施官方回覆",
       "policy": {
